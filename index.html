@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SM Home Painters Costing Tool</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div>
+          <h1>SM Home Painters</h1>
+          <p>Quotation costing workspace</p>
+        </div>
+      </div>
+      <div class="top-actions" aria-label="Quote actions">
+        <button class="ghost" type="button" data-action="new-quote" title="Start a new quote">New</button>
+        <button class="ghost" type="button" data-action="save-quote" title="Save this quote">Save</button>
+        <button class="ghost" type="button" data-action="export-json" title="Export this quote file">Export</button>
+        <button class="primary" type="button" data-action="print-quote" title="Print or save PDF">Print</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Views">
+      <button type="button" class="tab is-active" data-tab="estimate">Estimate</button>
+      <button type="button" class="tab" data-tab="preview">Quote</button>
+      <button type="button" class="tab" data-tab="saved">Saved</button>
+    </nav>
+
+    <main>
+      <section class="tab-panel is-active" id="estimate" aria-labelledby="Estimate">
+        <div class="estimate-grid">
+          <div class="work-area">
+            <section class="section-block">
+              <div class="section-head">
+                <h2>Job Details</h2>
+                <span class="save-state" id="save-state">Draft saved</span>
+              </div>
+              <div class="field-grid">
+                <label>
+                  Quote number
+                  <input data-bind="job.quoteNumber" autocomplete="off" />
+                </label>
+                <label>
+                  Quote date
+                  <input type="date" data-bind="job.quoteDate" />
+                </label>
+                <label>
+                  Valid until
+                  <input type="date" data-bind="job.validUntil" />
+                </label>
+                <label>
+                  Client name
+                  <input data-bind="job.clientName" autocomplete="name" />
+                </label>
+                <label>
+                  Client phone
+                  <input data-bind="job.clientPhone" autocomplete="tel" />
+                </label>
+                <label>
+                  Client email
+                  <input type="email" data-bind="job.clientEmail" autocomplete="email" />
+                </label>
+                <label class="span-2">
+                  Site address
+                  <input data-bind="job.siteAddress" autocomplete="street-address" />
+                </label>
+                <label>
+                  Project type
+                  <select data-bind="job.projectType">
+                    <option>Interior painting</option>
+                    <option>Exterior painting</option>
+                    <option>Interior and exterior</option>
+                    <option>Maintenance repaint</option>
+                    <option>Commercial repaint</option>
+                    <option>Laminated flooring</option>
+                    <option>PVC ceiling installation</option>
+                    <option>Welding</option>
+                    <option>Mixed renovation work</option>
+                  </select>
+                </label>
+              </div>
+            </section>
+
+            <section class="section-block">
+              <div class="section-head">
+                <h2>Work Items</h2>
+                <div class="button-group">
+                  <button type="button" class="icon-button" data-action="add-scope" title="Add work item" aria-label="Add work item">+</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table scope-table">
+                  <thead>
+                    <tr>
+                      <th>Service</th>
+                      <th>Area</th>
+                      <th>Detail</th>
+                      <th>Method</th>
+                      <th>Unit</th>
+                      <th>L</th>
+                      <th>W</th>
+                      <th>H</th>
+                      <th>Manual qty</th>
+                      <th>Openings</th>
+                      <th>Coats</th>
+                      <th>Cover/L</th>
+                      <th>Lab/unit</th>
+                      <th>Unit/h</th>
+                      <th>Prep</th>
+                      <th>Qty</th>
+                      <th>Litres</th>
+                      <th>Labour</th>
+                      <th>Lab /unit</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="scope-body"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="section-block">
+              <div class="section-head">
+                <h2>Extras</h2>
+                <div class="button-group">
+                  <button type="button" class="icon-button" data-action="add-extra" title="Add extra cost" aria-label="Add extra cost">+</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table extras-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Item</th>
+                      <th>Source</th>
+                      <th>Qty</th>
+                      <th>Unit</th>
+                      <th>Pack size</th>
+                      <th>Pack cost</th>
+                      <th>Markup %</th>
+                      <th>Required</th>
+                      <th>Packs</th>
+                      <th>Total</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="extras-body"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="section-block">
+              <div class="section-head">
+                <h2>Quote Notes</h2>
+              </div>
+              <div class="notes-grid">
+                <label>
+                  Scope summary
+                  <textarea data-bind="job.scopeSummary" rows="5"></textarea>
+                </label>
+                <label>
+                  Exclusions
+                  <textarea data-bind="job.exclusions" rows="5"></textarea>
+                </label>
+                <label>
+                  Terms
+                  <textarea data-bind="job.terms" rows="5"></textarea>
+                </label>
+              </div>
+            </section>
+          </div>
+
+          <aside class="side-panel">
+            <section class="section-block totals-block">
+              <div class="section-head">
+                <h2>Totals</h2>
+              </div>
+              <div class="total-row">
+                <span>Materials</span>
+                <strong id="total-paint">R0.00</strong>
+              </div>
+              <div class="total-row">
+                <span>Labour</span>
+                <strong id="total-labour">R0.00</strong>
+              </div>
+              <div class="total-row">
+                <span>Extras</span>
+                <strong id="total-extras">R0.00</strong>
+              </div>
+              <div class="total-row">
+                <span>Travel</span>
+                <strong id="total-travel">R0.00</strong>
+              </div>
+              <div class="total-row">
+                <span>Sundries</span>
+                <strong id="total-sundries">R0.00</strong>
+              </div>
+              <div class="total-row">
+                <span>Contingency</span>
+                <strong id="total-contingency">R0.00</strong>
+              </div>
+              <div class="total-row">
+                <span>Overhead</span>
+                <strong id="total-overhead">R0.00</strong>
+              </div>
+              <div class="total-row">
+                <span>Profit</span>
+                <strong id="total-profit">R0.00</strong>
+              </div>
+              <div class="total-row">
+                <span>VAT</span>
+                <strong id="total-vat">R0.00</strong>
+              </div>
+              <div class="total-row metric-row">
+                <span>Measured m2</span>
+                <strong id="total-area">0 m2</strong>
+              </div>
+              <div class="total-row metric-row">
+                <span>Direct cost / m2</span>
+                <strong id="total-direct-m2">R0.00</strong>
+              </div>
+              <div class="total-row metric-row">
+                <span>Quote / m2 ex VAT</span>
+                <strong id="total-exvat-m2">R0.00</strong>
+              </div>
+              <div class="grand-total">
+                <span>Total quote</span>
+                <strong id="total-grand">R0.00</strong>
+              </div>
+              <div class="total-row metric-row">
+                <span>Quote / m2 incl VAT</span>
+                <strong id="total-incvat-m2">R0.00</strong>
+              </div>
+              <div class="deposit-box">
+                <span>Deposit</span>
+                <strong id="total-deposit">R0.00</strong>
+              </div>
+            </section>
+
+            <section class="section-block">
+              <div class="section-head">
+                <h2>Payroll</h2>
+              </div>
+              <div class="settings-grid">
+                <label>
+                  Painter 1 / day
+                  <input type="number" min="0" step="1" data-bind="settings.workerOneDailyRate" />
+                </label>
+                <label>
+                  Painter 2 / day
+                  <input type="number" min="0" step="1" data-bind="settings.workerTwoDailyRate" />
+                </label>
+                <label>
+                  Painter 3 / day
+                  <input type="number" min="0" step="1" data-bind="settings.workerThreeDailyRate" />
+                </label>
+                <label>
+                  Hours / day
+                  <input type="number" min="1" step="0.5" data-bind="settings.workHoursPerDay" />
+                </label>
+                <label>
+                  Payroll extras %
+                  <input type="number" min="0" step="1" data-bind="settings.payrollExtrasPercent" />
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" data-bind="settings.usePayrollRate" />
+                  Use payroll rate
+                </label>
+              </div>
+              <div class="payroll-summary">
+                <div>
+                  <span>Daily payroll</span>
+                  <strong id="payroll-daily">R0.00</strong>
+                </div>
+                <div>
+                  <span>Crew hourly rate</span>
+                  <strong id="payroll-hourly">R0.00</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="section-block">
+              <div class="section-head">
+                <h2>Actual Overheads</h2>
+              </div>
+              <div class="settings-grid">
+                <label>
+                  Rent/storage / month
+                  <input type="number" min="0" step="1" data-bind="settings.overheadRent" />
+                </label>
+                <label>
+                  Vehicle/fuel / month
+                  <input type="number" min="0" step="1" data-bind="settings.overheadVehicle" />
+                </label>
+                <label>
+                  Insurance / month
+                  <input type="number" min="0" step="1" data-bind="settings.overheadInsurance" />
+                </label>
+                <label>
+                  Phone/internet / month
+                  <input type="number" min="0" step="1" data-bind="settings.overheadPhone" />
+                </label>
+                <label>
+                  Tools/equipment / month
+                  <input type="number" min="0" step="1" data-bind="settings.overheadTools" />
+                </label>
+                <label>
+                  Admin/other / month
+                  <input type="number" min="0" step="1" data-bind="settings.overheadAdmin" />
+                </label>
+                <label>
+                  Billable days / month
+                  <input type="number" min="1" step="1" data-bind="settings.billableDaysPerMonth" />
+                </label>
+                <label>
+                  Job days
+                  <input type="number" min="0" step="0.5" data-bind="settings.jobDays" />
+                </label>
+                <label>
+                  Fixed quote overhead
+                  <input type="number" min="0" step="1" data-bind="settings.fixedQuoteOverhead" />
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" data-bind="settings.useCalculatedJobDays" />
+                  Calculate job days
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" data-bind="settings.useActualOverheads" />
+                  Use actual overheads
+                </label>
+              </div>
+              <div class="payroll-summary">
+                <div>
+                  <span>Monthly overhead</span>
+                  <strong id="overhead-monthly">R0.00</strong>
+                </div>
+                <div>
+                  <span>Estimated crew hours</span>
+                  <strong id="overhead-hours">0 h</strong>
+                </div>
+                <div>
+                  <span>Quote overhead</span>
+                  <strong id="overhead-quote">R0.00</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="section-block">
+              <div class="section-head">
+                <h2>Rates</h2>
+              </div>
+              <div class="settings-grid">
+                <label>
+                  Currency
+                  <select data-bind="settings.currency">
+                    <option value="ZAR">ZAR</option>
+                    <option value="USD">USD</option>
+                    <option value="GBP">GBP</option>
+                    <option value="EUR">EUR</option>
+                    <option value="AUD">AUD</option>
+                  </select>
+                </label>
+                <label>
+                  Labour / hour
+                  <input type="number" min="0" step="0.01" data-bind="settings.labourRate" />
+                </label>
+                <label>
+                  Travel
+                  <input type="number" min="0" step="1" data-bind="settings.travelCost" />
+                </label>
+                <label>
+                  Material waste %
+                  <input type="number" min="0" step="1" data-bind="settings.wastePercent" />
+                </label>
+                <label>
+                  Sundries %
+                  <input type="number" min="0" step="1" data-bind="settings.sundriesPercent" />
+                </label>
+                <label>
+                  Contingency %
+                  <input type="number" min="0" step="1" data-bind="settings.contingencyPercent" />
+                </label>
+                <label>
+                  Overhead % fallback
+                  <input type="number" min="0" step="1" data-bind="settings.overheadPercent" />
+                </label>
+                <label>
+                  Profit %
+                  <input type="number" min="0" step="1" data-bind="settings.profitPercent" />
+                </label>
+                <label>
+                  VAT %
+                  <input type="number" min="0" step="1" data-bind="settings.vatPercent" />
+                </label>
+                <label>
+                  Deposit %
+                  <input type="number" min="0" max="100" step="1" data-bind="settings.depositPercent" />
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" data-bind="settings.vatEnabled" />
+                  Charge VAT
+                </label>
+              </div>
+            </section>
+
+            <section class="section-block">
+              <div class="section-head">
+                <h2>Company</h2>
+              </div>
+              <div class="settings-grid company-grid">
+                <label>
+                  Company name
+                  <input data-bind="settings.companyName" />
+                </label>
+                <label>
+                  Phone
+                  <input data-bind="settings.companyPhone" />
+                </label>
+                <label>
+                  Email
+                  <input type="email" data-bind="settings.companyEmail" />
+                </label>
+                <label>
+                  Address
+                  <input data-bind="settings.companyAddress" />
+                </label>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="preview" aria-labelledby="Quote">
+        <div class="preview-shell">
+          <article class="quote-page" id="quote-preview"></article>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="saved" aria-labelledby="Saved">
+        <div class="saved-layout">
+          <section class="section-block">
+            <div class="section-head">
+              <h2>Saved Quotes</h2>
+              <div class="button-group">
+                <button type="button" class="ghost" data-action="import-click" title="Import quote file">Import</button>
+                <input id="import-file" class="visually-hidden" type="file" accept="application/json" />
+              </div>
+            </div>
+            <div class="saved-list" id="saved-list"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <template id="empty-saved-template">
+      <div class="empty-state">
+        <h3>No saved quotes yet</h3>
+        <p>The list is empty.</p>
+      </div>
+    </template>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
